@@ -1,0 +1,456 @@
+/* ============================================================
+   NEON COIL — Snake Arcade
+   Design tokens
+   ============================================================ */
+:root {
+  /* Palette (dark / default) */
+  --bg-deep:      #10112090;
+  --page-bg:      #0b0c18;
+  --cabinet-bg:   #1d1f38;
+  --cabinet-edge: #2a2d52;
+  --panel-bg:     #262a4a;
+  --screen-bg:    #0a0b16;
+  --grid-line:    #161834;
+
+  --text-light:   #edecf7;
+  --text-dim:     #9496bd;
+
+  --accent-teal:      #4ecdc4;
+  --accent-teal-dim:  #2c8f88;
+  --accent-amber:     #ffb84d;
+  --accent-coral:     #ff6b6b;
+  --accent-violet:    #a78bfa;
+
+  --font-display: "Press Start 2P", "Courier New", monospace;
+  --font-body: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 8px;
+
+  --shadow-soft: 0 12px 30px rgba(0,0,0,0.45);
+  --shadow-inset: inset 0 2px 6px rgba(0,0,0,0.5);
+
+  color-scheme: dark;
+}
+
+/* Light theme override */
+body[data-theme="light"] {
+  --page-bg:      #eae7f5;
+  --cabinet-bg:   #f4f1fb;
+  --cabinet-edge: #d9d4ef;
+  --panel-bg:     #ffffff;
+  --screen-bg:    #10101f;
+  --grid-line:    #1c1d33;
+
+  --text-light:   #232345;
+  --text-dim:     #6a6b8f;
+
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--page-bg);
+  color: var(--text-light);
+  font-family: var(--font-body);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(10px, 3vw, 28px);
+  transition: background 0.4s ease, color 0.4s ease;
+}
+
+button, select {
+  font-family: var(--font-body);
+}
+
+/* ============================================================
+   CABINET SHELL
+   ============================================================ */
+.cabinet {
+  width: 100%;
+  max-width: 560px;
+  background: linear-gradient(180deg, var(--cabinet-bg), var(--cabinet-edge));
+  border-radius: var(--radius-lg);
+  padding: clamp(12px, 3vw, 22px);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 2vw, 16px);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+/* ============================================================
+   MARQUEE
+   ============================================================ */
+.marquee {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 3vw, 20px);
+  padding: 10px 4px;
+}
+
+.marquee-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 5vw, 1.6rem);
+  letter-spacing: 1px;
+  margin: 0;
+  color: var(--text-light);
+  text-shadow: 0 0 12px rgba(78, 205, 196, 0.5);
+  white-space: nowrap;
+}
+.marquee-title span { color: var(--accent-amber); text-shadow: 0 0 12px rgba(255, 184, 77, 0.6); }
+
+.marquee-bulbs {
+  display: flex;
+  gap: 6px;
+}
+.marquee-bulbs span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-teal);
+  box-shadow: 0 0 8px var(--accent-teal);
+  animation: bulb-pulse 1.6s ease-in-out infinite;
+}
+.marquee-bulbs span:nth-child(2) { animation-delay: 0.2s; }
+.marquee-bulbs span:nth-child(3) { animation-delay: 0.4s; }
+.marquee-bulbs span:nth-child(4) { animation-delay: 0.6s; }
+.marquee-bulbs span:nth-child(5) { animation-delay: 0.8s; }
+
+@keyframes bulb-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/* ============================================================
+   HUD
+   ============================================================ */
+.hud {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.hud-item {
+  background: var(--panel-bg);
+  border-radius: var(--radius-sm);
+  padding: 8px 6px;
+  text-align: center;
+  box-shadow: var(--shadow-inset);
+}
+
+.hud-label {
+  display: block;
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+.hud-value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(0.7rem, 2.6vw, 0.95rem);
+  color: var(--accent-teal);
+}
+
+#highScoreValue { color: var(--accent-amber); }
+
+/* ============================================================
+   SCREEN / CRT
+   ============================================================ */
+.screen-frame {
+  background: var(--panel-bg);
+  border-radius: var(--radius-md);
+  padding: clamp(8px, 2vw, 14px);
+  box-shadow: var(--shadow-inset);
+}
+
+.screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--screen-bg);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+#gameCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Decorative scanline + vignette overlay, ignores pointer events */
+.crt-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.12) 0px,
+      rgba(0,0,0,0.12) 1px,
+      transparent 2px,
+      transparent 3px
+    ),
+    radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.35) 100%);
+  mix-blend-mode: multiply;
+}
+
+/* Overlays: start / pause / countdown / game over */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 11, 22, 0.82);
+  backdrop-filter: blur(2px);
+  animation: fade-in 0.25s ease;
+  z-index: 5;
+}
+
+/* Without this rule, the display:flex above would override the browser's
+   default [hidden] { display: none } behavior, causing "hidden" overlays
+   (e.g. Game Over) to still render on top of the game. */
+.overlay[hidden] {
+  display: none !important;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.overlay-card {
+  text-align: center;
+  padding: clamp(16px, 5vw, 28px);
+  max-width: 86%;
+}
+
+.overlay-eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent-amber);
+  margin: 0 0 10px;
+}
+
+.overlay-card h2 {
+  font-size: clamp(1rem, 4.5vw, 1.4rem);
+  margin: 0 0 10px;
+  color: var(--text-light);
+  line-height: 1.35;
+}
+
+.overlay-hint {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin: 0 0 18px;
+  line-height: 1.5;
+}
+
+.overlay-count {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 18vw, 5rem);
+  color: var(--accent-teal);
+  text-shadow: 0 0 24px rgba(78, 205, 196, 0.7);
+  animation: count-pop 1s ease;
+}
+
+@keyframes count-pop {
+  0% { transform: scale(0.5); opacity: 0; }
+  30% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.5px;
+  padding: 14px 22px;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  min-height: 44px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-teal), var(--accent-teal-dim));
+  color: #0a0b16;
+  box-shadow: 0 6px 18px rgba(78, 205, 196, 0.35);
+}
+
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-primary:active { transform: scale(0.96); box-shadow: 0 3px 10px rgba(78, 205, 196, 0.3); }
+
+/* ============================================================
+   TOOLBAR
+   ============================================================ */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--panel-bg);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  box-shadow: var(--shadow-inset);
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.select {
+  background: var(--cabinet-bg);
+  color: var(--text-light);
+  border: 1px solid var(--cabinet-edge);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.toolbar-icons { gap: 6px; }
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--cabinet-edge);
+  background: var(--cabinet-bg);
+  color: var(--text-light);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.icon-btn:hover { background: var(--cabinet-edge); }
+.icon-btn:active { transform: scale(0.92); }
+.icon-btn.is-active { color: var(--accent-teal); border-color: var(--accent-teal); }
+
+/* ============================================================
+   D-PAD
+   ============================================================ */
+.dpad-zone {
+  display: flex;
+  justify-content: center;
+  padding: 6px 0 2px;
+}
+
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(52px, 64px));
+  grid-template-rows: repeat(3, minmax(52px, 64px));
+  gap: 8px;
+}
+
+.dpad-btn {
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--panel-bg);
+  color: var(--accent-teal);
+  font-size: 1.3rem;
+  box-shadow: var(--shadow-inset), 0 3px 0 rgba(0,0,0,0.25);
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  user-select: none;
+  transition: transform 0.08s ease, background 0.08s ease;
+}
+
+.dpad-btn:active,
+.dpad-btn.pressed {
+  transform: translateY(2px) scale(0.95);
+  background: var(--cabinet-edge);
+}
+
+.dpad-up    { grid-column: 2; grid-row: 1; }
+.dpad-left  { grid-column: 1; grid-row: 2; }
+.dpad-center{ grid-column: 2; grid-row: 2; background: transparent; box-shadow: none; cursor: default; }
+.dpad-right { grid-column: 3; grid-row: 2; }
+.dpad-down  { grid-column: 2; grid-row: 3; }
+
+/* Hide the touch pad on large desktop screens where keyboard is expected,
+   but keep it available on tablets/laptops with touch. */
+@media (min-width: 980px) and (pointer: fine) {
+  .dpad-zone { display: none; }
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.cabinet-footer {
+  text-align: center;
+  padding-top: 2px;
+}
+.cabinet-footer p {
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+/* ============================================================
+   RESPONSIVE TWEAKS
+   ============================================================ */
+@media (max-width: 380px) {
+  .marquee-title { font-size: 1rem; }
+  .hud-label { font-size: 0.55rem; }
+  .dpad { grid-template-columns: repeat(3, minmax(46px, 56px)); grid-template-rows: repeat(3, minmax(46px, 56px)); }
+}
+
+@media (min-width: 700px) {
+  .cabinet { max-width: 620px; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-bulbs span,
+  .overlay-count,
+  .btn,
+  .dpad-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Visible keyboard focus for accessibility */
+button:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--accent-amber);
+  outline-offset: 2px;
+}
